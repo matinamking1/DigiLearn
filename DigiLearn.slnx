@@ -3,7 +3,7 @@
   <Folder Name="/src/" />
   <Folder Name="/src/Modules/" />
   <Folder Name="/src/Modules/Blog/">
-    <Project Path="src/Modules/Blog/WebApplication1/WebApplication1.csproj" Id="1538783d-ee51-4bd3-a8e1-31f8da9cefa5" />
+    <Project Path="src/Modules/Blog/WebApplication1/Blog.Api.csproj" Id="1538783d-ee51-4bd3-a8e1-31f8da9cefa5" />
   </Folder>
   <Folder Name="/tests/" />
   <Folder Name="/tools/" />

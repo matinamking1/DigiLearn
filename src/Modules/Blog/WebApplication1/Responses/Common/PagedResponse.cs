@@ -1,4 +1,4 @@
-﻿namespace WebApplication1.Responses.Common
+﻿namespace Blog.Api.Responses.Common
 {
     public class PagedResponse
     {

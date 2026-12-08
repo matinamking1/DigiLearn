@@ -1,4 +1,4 @@
-﻿namespace WebApplication1.Persistence
+﻿namespace Blog.Api.Persistence
 {
     public class BlogDbContext
     {
