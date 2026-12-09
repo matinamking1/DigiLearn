@@ -35,7 +35,6 @@ coverage.*
 appsettings.Development.json
 appsettings.Local.json
 appsettings.json
-Properties/launchSettings.json
 
 
 # Node.js
