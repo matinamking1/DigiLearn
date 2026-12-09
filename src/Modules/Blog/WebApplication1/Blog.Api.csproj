@@ -32,8 +32,6 @@
     <Folder Include="Middleware\" />
     <Folder Include="Responses\Categories\" />
     <Folder Include="Responses\Posts\" />
-    <Folder Include="Repositories\Interfaces\" />
-    <Folder Include="Repositories\Implementations\" />
     <Folder Include="Services\Interfaces\" />
     <Folder Include="Services\Implementations\" />
   </ItemGroup>
