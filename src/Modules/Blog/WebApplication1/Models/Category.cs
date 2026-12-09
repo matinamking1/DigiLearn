@@ -9,7 +9,7 @@
 
         public string? Description { get; set; }
 
-        public bool IsActive { get; set; }
+        public bool IsActive { get; set; } = false;
         public int DisplayOrder { get; set; }
 
         public Guid? ParentCategoryId { get; set; }

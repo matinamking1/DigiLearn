@@ -24,7 +24,6 @@
   <ItemGroup>
     <Folder Include="Controllers\Admin\" />
     <Folder Include="Controllers\Public\" />
-    <Folder Include="Persistence\Configurations\" />
     <Folder Include="Requests\Comment\" />
     <Folder Include="Requests\Category\" />
     <Folder Include="Requests\Tag\" />

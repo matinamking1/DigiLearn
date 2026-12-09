@@ -6,7 +6,7 @@ namespace Blog.Api.Models
     {
         public Guid Id { get; set; }
 
-        public string Content { get; set; } = null!;
+        public string Content { get; set; }
 
         public CommentStatus Status { get; set; }
             = CommentStatus.Pending;
@@ -16,7 +16,7 @@ namespace Blog.Api.Models
 
         public Guid UserId { get; set; }
 
-        public Guid? ModeratedByUserId { get; set; }
+        public Guid? ModeratedByUserId { get; set; } = null;
 
         public Guid? ParentCommentId { get; set; }
         public Comment? ParentComment { get; set; }

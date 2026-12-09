@@ -13,12 +13,16 @@ namespace Blog.Api.Models
 
         public string? MetaTitle { get; set; }
         public string? MetaDescription { get; set; }
-        public string? CoverImageUrl { get; set; }
+
+        public string CoverImageOriginalKey { get; set; }
+        public string CoverImageHeroKey { get; set; }
+        public string CoverImageCardKey { get; set; }
 
         public PostStatus Status { get; set; }
 
-        public bool IsFeatured { get; set; }
-        public bool AllowComments { get; set; }
+        public bool IsFeatured { get; set; } = false;
+
+        public bool AllowComments { get; set; } = true;
 
         public Guid CategoryId { get; set; }
         public Category Category { get; set; } = null!;
