@@ -14,7 +14,6 @@ namespace Blog.Api.Models
         public string? MetaTitle { get; set; }
         public string? MetaDescription { get; set; }
 
-        public string CoverImageOriginalKey { get; set; }
         public string CoverImageHeroKey { get; set; }
         public string CoverImageCardKey { get; set; }
 
