@@ -1,18 +1,14 @@
 ﻿namespace Blog.Api.Responses.Common
 {
-    public class PagedResponse<T>(
-        IReadOnlyList<T> Items,
-        int PageNumber,
-        int PageSize,
-        long TotalCount)
+    public sealed class PagedResponse<T>
     {
-        public int TotalPages =>
-            (int)Math.Ceiling(TotalCount / (double)PageSize);
+        public IReadOnlyCollection<T> Items { get; init; }
+            = [];
 
-        public bool HasPreviousPage =>
-            PageNumber > 1;
+        public PaginationMetadata Pagination { get; init; }
+            = null!;
 
-        public bool HasNextPage =>
-            PageNumber < TotalPages;
+        public IReadOnlyCollection<ApiLink> Links { get; init; }
+            = [];
     }
 }

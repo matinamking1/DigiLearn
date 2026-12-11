@@ -1,12 +1,12 @@
-﻿using Blog.Api.Requests.Common;
-using Blog.Api.Responses.Common;
+﻿using Blog.Api.Common.Pagination;
+using Blog.Api.Requests.Common;
 using Microsoft.EntityFrameworkCore;
 
 namespace Blog.Api.Persistence.Extensions
 {
     public static class PaginationExtensions
     {
-        public static async Task<PagedResponse<T>> ToPagedResultAsync<T>(
+        public static async Task<PagedResult<T>> ToPagedResultAsync<T>(
             this IQueryable<T> query,
             IPaginationRequest request,
             CancellationToken cancellationToken = default)
@@ -18,7 +18,7 @@ namespace Blog.Api.Persistence.Extensions
                 .Take(request.PageSize)
                 .ToListAsync(cancellationToken);
 
-            return new PagedResponse<T>(
+            return new PagedResult<T>(
                 items,
                 request.PageNumber,
                 request.PageSize,

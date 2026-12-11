@@ -24,6 +24,7 @@
 	<ItemGroup>
 		<Folder Include="Controllers\Admin\" />
 		<Folder Include="Controllers\Public\" />
+		<Folder Include="Queries\" />
 		<Folder Include="Requests\Comment\" />
 		<Folder Include="Requests\Category\" />
 		<Folder Include="Requests\Validations\" />
