@@ -24,12 +24,7 @@
 	<ItemGroup>
 		<Folder Include="Controllers\Admin\" />
 		<Folder Include="Controllers\Public\" />
-		<Folder Include="Queries\" />
-		<Folder Include="Requests\Comment\" />
-		<Folder Include="Requests\Category\" />
-		<Folder Include="Requests\Validations\" />
-		<Folder Include="Requests\Tag\" />
-		<Folder Include="Requests\Posts\" />
+		<Folder Include="Queries\Posts\" />
 		<Folder Include="Mappings\" />
 		<Folder Include="Middleware\" />
 		<Folder Include="Responses\Categories\" />
