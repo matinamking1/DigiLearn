@@ -19,15 +19,21 @@ namespace Blog.Api.Services.Implementations
         ICategoryRepository categoryRepository,
         ITagRepository tagRepository,
         IUnitOfWork unitOfWork,
-        IPostImageStorage imageStorage) : IPostService
+        IPostImageStorage imageStorage,
+        ILogger<PostService> logger) : IPostService
     {
         public async Task<CreatePostResponse> CreateAsync(
             CreatePostRequest request,
             Guid authorId,
             CancellationToken cancellationToken)
         {
+            if (authorId == Guid.Empty)
+                throw new ArgumentException("Invalid author ID.", nameof(authorId));
+
+            var slug = request.Slug.Trim();
+
             var slugExists = await postRepository.SlugExistsAsync(
-                request.Slug,
+                slug,
                 cancellationToken);
 
             if (slugExists)
@@ -37,10 +43,13 @@ namespace Blog.Api.Services.Implementations
                 request.CategoryId,
                 cancellationToken);
 
-            if (category is null || !category.IsActive)
-                throw new NotFoundException("Active category not found.");
+            if (category is null)
+                throw new NotFoundException("Category not found.");
 
-            var tagIds = request.TagIds.Distinct().ToList();
+            if (!category.IsActive)
+                throw new ConflictException("Category is inactive.");
+
+            var tagIds = request.TagIds;
 
             var tags = tagIds.Count == 0
                 ? []
@@ -49,12 +58,15 @@ namespace Blog.Api.Services.Implementations
                     cancellationToken);
 
             if (tags.Count != tagIds.Count)
-                throw new NotFoundException("One or more tags were not found.");
+                throw new NotFoundException(
+                    "One or more tags were not found.");
 
             var postId = Guid.NewGuid();
 
             string? heroKey = null;
             string? cardKey = null;
+
+            CreatePostResponse response;
 
             try
             {
@@ -77,8 +89,9 @@ namespace Blog.Api.Services.Implementations
                 var post = new Post
                 {
                     Id = postId,
+
                     Title = request.Title.Trim(),
-                    Slug = request.Slug,
+                    Slug = slug,
                     Summary = request.Summary.Trim(),
                     Content = request.Content,
 
@@ -103,21 +116,162 @@ namespace Blog.Api.Services.Implementations
                     CreatedAt = DateTimeOffset.UtcNow
                 };
 
+                response = post.ToCreateResponse();
+
                 postRepository.Add(post);
 
                 await unitOfWork.SaveChangesAsync(cancellationToken);
-
-                return post.ToDetailsResponse();
             }
             catch
             {
-                await CleanupImagesAsync(heroKey, cardKey);
+                List<string> imageKeys = new();
+
+                if (heroKey != null)
+                    imageKeys.Add(heroKey);
+
+                if (cardKey != null)
+                    imageKeys.Add(cardKey);
+
+                await CleanupImagesAsync(imageKeys);
 
                 throw;
             }
+
+            return response;
         }
 
-        public Task UpdateAsync(Guid id, UpdatePostRequest request, CancellationToken cancellationToken)
+        public async Task UpdateAsync(
+            Guid id,
+            UpdatePostRequest request,
+            CancellationToken cancellationToken)
+        {
+            var post = await postRepository.GetByIdAsync(
+                id,
+                cancellationToken);
+
+            if (post is null)
+                throw new NotFoundException("Post not found.");
+
+            var slug = request.Slug.Trim();
+
+            if (post.Slug != slug)
+            {
+                var slugExists = await postRepository.SlugExistsAsync(
+                    slug,
+                    cancellationToken);
+
+                if (slugExists)
+                    throw new ConflictException("Post slug already exists.");
+            }
+
+            var category = await categoryRepository.GetByIdAsync(
+                request.CategoryId,
+                cancellationToken);
+
+            if (category is null)
+                throw new NotFoundException("Category not found.");
+
+            if (!category.IsActive)
+                throw new ConflictException("Category is inactive.");
+
+            var tagIds = request.TagIds;
+
+            var tags = tagIds.Count == 0
+                ? []
+                : await tagRepository.GetByIdsAsync(
+                    tagIds,
+                    cancellationToken);
+
+            if (tags.Count != tagIds.Count)
+                throw new NotFoundException(
+                    "One or more tags were not found.");
+
+            var oldHeroKey = post.CoverImageHeroKey;
+            var oldCardKey = post.CoverImageCardKey;
+
+            string? newHeroKey = null;
+            string? newCardKey = null;
+
+            var heroReplaced = request.CoverImage is not null;
+            var cardReplaced = request.CardImage is not null;
+
+            try
+            {
+                if (heroReplaced)
+                {
+                    var heroImage = await imageStorage.UploadAsync(
+                        id,
+                        request.CoverImage!,
+                        PostImageVariant.Hero,
+                        cancellationToken);
+
+                    newHeroKey = heroImage.Key;
+                }
+
+                if (cardReplaced)
+                {
+                    var cardImage = await imageStorage.UploadAsync(
+                        id,
+                        request.CardImage!,
+                        PostImageVariant.Card,
+                        cancellationToken);
+
+                    newCardKey = cardImage.Key;
+                }
+
+                post.Title = request.Title.Trim();
+                post.Slug = slug;
+                post.Summary = request.Summary.Trim();
+                post.Content = request.Content;
+
+                post.MetaTitle = request.MetaTitle;
+                post.MetaDescription = request.MetaDescription;
+
+                if (heroReplaced)
+                    post.CoverImageHeroKey = newHeroKey!;
+
+                if (cardReplaced)
+                    post.CoverImageCardKey = newCardKey!;
+
+                post.CategoryId = category.Id;
+                post.Category = category;
+
+                post.Tags = tags;
+
+                post.UpdatedAt = DateTimeOffset.UtcNow;
+
+                post.IsFeatured = request.IsFeatured;
+                post.AllowComments = request.AllowComments;
+
+                await unitOfWork.SaveChangesAsync(cancellationToken);
+            }
+            catch
+            {
+                List<string> imagesNewKey = new();
+
+                if (newHeroKey != null)
+                    imagesNewKey.Add(newHeroKey);
+
+                if (newCardKey != null)
+                    imagesNewKey.Add(newCardKey);
+
+                await CleanupImagesAsync(imagesNewKey);
+
+                throw;
+            }
+
+            List<string> imagesOldKey = new();
+
+            if (heroReplaced)
+                imagesOldKey.Add(oldHeroKey);
+
+            if (cardReplaced)
+                imagesOldKey.Add(oldCardKey);
+
+            await CleanupImagesAsync(imagesOldKey);
+        }
+
+        public Task<int> DeleteAsync(Guid id, CancellationToken cancellationToken)
         {
             throw new NotImplementedException();
         }
@@ -148,25 +302,22 @@ namespace Blog.Api.Services.Implementations
             throw new NotImplementedException();
         }
 
-        private async Task CleanupImagesAsync(
-            string? heroKey,
-            string? cardKey)
+        private async Task CleanupImagesAsync(IList<string> imagesKey)
         {
-            foreach (var key in new[] { heroKey, cardKey })
+            foreach (var key in imagesKey)
             {
-                if (key is null)
-                    continue;
-
                 try
                 {
                     await imageStorage.DeleteAsync(
                         key,
                         CancellationToken.None);
                 }
-                catch
+                catch (Exception exception)
                 {
-                    // Log cleanup failure.
-                    // Do not hide the original exception.
+                    logger.LogError(
+                        exception,
+                        "Failed to clean up uploaded image. ImageKey: {ImageKey}",
+                        key);
                 }
             }
         }

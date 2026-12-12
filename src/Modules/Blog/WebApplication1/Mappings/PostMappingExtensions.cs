@@ -5,7 +5,7 @@ namespace Blog.Api.Mappings
 {
     public static class PostMappingExtensions
     {
-        public static CreatePostResponse ToDetailsResponse(
+        public static CreatePostResponse ToCreateResponse(
             this Post post)
         {
             return new CreatePostResponse(

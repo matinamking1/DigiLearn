@@ -17,6 +17,10 @@ namespace Blog.Api.Services.Interfaces
             UpdatePostRequest request,
             CancellationToken cancellationToken);
 
+        public Task<int> DeleteAsync(
+            Guid id,
+            CancellationToken cancellationToken);
+
         public Task PublishAsync(
             Guid id,
             CancellationToken cancellationToken);
