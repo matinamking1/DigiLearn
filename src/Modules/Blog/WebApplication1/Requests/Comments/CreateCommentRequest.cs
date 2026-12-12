@@ -1,4 +1,4 @@
-﻿namespace Blog.Api.Requests.Comment
+﻿namespace Blog.Api.Requests.Comments
 {
     public class CreateCommentRequest
     {

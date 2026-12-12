@@ -5,7 +5,7 @@ namespace Blog.Api.Repositories.Implementations.Common
 {
     public sealed class UnitOfWork(BlogDbContext blogDbContext) : IUnitOfWork
     {
-        public Task<int> Save(CancellationToken cancellationToken = default)
+        public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
         {
             return blogDbContext.SaveChangesAsync(cancellationToken);
         }

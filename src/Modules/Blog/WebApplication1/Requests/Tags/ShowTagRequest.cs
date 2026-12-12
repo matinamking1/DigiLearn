@@ -1,4 +1,4 @@
-﻿namespace Blog.Api.Requests.Tag
+﻿namespace Blog.Api.Requests.Tags
 {
     public class ShowTagRequest
     {

@@ -25,12 +25,7 @@
 		<Folder Include="Controllers\Admin\" />
 		<Folder Include="Controllers\Public\" />
 		<Folder Include="Queries\Posts\" />
-		<Folder Include="Mappings\" />
-		<Folder Include="Middleware\" />
 		<Folder Include="Responses\Categories\" />
-		<Folder Include="Responses\Posts\" />
-		<Folder Include="Services\Interfaces\" />
-		<Folder Include="Services\Implementations\" />
 	</ItemGroup>
 
 </Project>

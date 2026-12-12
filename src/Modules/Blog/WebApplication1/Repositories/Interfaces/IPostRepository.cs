@@ -5,5 +5,8 @@ namespace Blog.Api.Repositories.Interfaces
 {
     public interface IPostRepository : IRepository<Post>
     {
+        public Task<bool> SlugExistsAsync(
+            string slug,
+            CancellationToken cancellationToken);
     }
 }
