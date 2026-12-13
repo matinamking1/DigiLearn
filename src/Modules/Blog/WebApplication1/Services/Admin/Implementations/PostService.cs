@@ -1,18 +1,17 @@
 ﻿using Blog.Api.Common.Exceptions;
-using Blog.Api.Common.Pagination;
-using Blog.Api.Dtos.Posts;
 using Blog.Api.Mappings;
 using Blog.Api.Models;
 using Blog.Api.Models.Enums;
 using Blog.Api.Repositories.Interfaces;
 using Blog.Api.Repositories.Interfaces.Common;
 using Blog.Api.Requests.Posts;
+using Blog.Api.Responses.Common;
 using Blog.Api.Responses.Posts;
-using Blog.Api.Services.Interfaces;
+using Blog.Api.Services.Admin.Interfaces;
 using Blog.Api.Storage.Enums;
 using Blog.Api.Storage.Interfaces;
 
-namespace Blog.Api.Services.Implementations
+namespace Blog.Api.Services.Admin.Implementations
 {
     public class PostService(
         IPostRepository postRepository,
@@ -22,6 +21,35 @@ namespace Blog.Api.Services.Implementations
         IPostImageStorage imageStorage,
         ILogger<PostService> logger) : IPostService
     {
+        public async Task<PagedResponse<IndexPostResponse>> IndexAsync(
+            IndexPostRequest request,
+            CancellationToken cancellationToken)
+        {
+            var posts = await postRepository.GetPagedAsync(
+                request,
+                cancellationToken);
+
+            var items = posts.Items
+                .ToList();
+
+            var pagination = new PaginationMetadata
+            {
+                CurrentPage = posts.PageNumber,
+                PageSize = posts.PageSize,
+                TotalCount = posts.TotalCount,
+                TotalPages = posts.TotalPages,
+                HasNextPage = posts.HasNextPage,
+                HasPreviousPage = posts.HasPreviousPage
+            };
+
+            return new PagedResponse<IndexPostResponse>
+            {
+                Items = items,
+                Pagination = pagination,
+                Links = []
+            };
+        }
+
         public async Task<CreatePostResponse> CreateAsync(
             CreatePostRequest request,
             Guid authorId,
@@ -271,35 +299,66 @@ namespace Blog.Api.Services.Implementations
             await CleanupImagesAsync(imagesOldKey);
         }
 
-        public Task<int> DeleteAsync(Guid id, CancellationToken cancellationToken)
+        public async Task DeleteAsync(Guid id, CancellationToken cancellationToken)
         {
-            throw new NotImplementedException();
+            var post = await postRepository.GetByIdAsync(
+                id,
+                cancellationToken);
+
+            if (post is null)
+                throw new NotFoundException("Post not found.");
+
+            List<string> imagesKeys = new List<string>
+            {
+                post.CoverImageCardKey,
+                post.CoverImageHeroKey
+            };
+
+            postRepository.Delete(post);
+
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+
+            await CleanupImagesAsync(imagesKeys);
         }
 
-        public Task PublishAsync(Guid id, CancellationToken cancellationToken)
+        public async Task PublishAsync(Guid id, CancellationToken cancellationToken)
         {
-            throw new NotImplementedException();
+            var post = await postRepository.GetByIdAsync(
+                id,
+                cancellationToken);
+
+            if (post is null)
+                throw new NotFoundException("Post not found.");
+
+            post.Status = PostStatus.Published;
+
+            await unitOfWork.SaveChangesAsync(cancellationToken);
         }
 
-        public Task ArchiveAsync(Guid id, CancellationToken cancellationToken)
+        public async Task ArchiveAsync(Guid id, CancellationToken cancellationToken)
         {
-            throw new NotImplementedException();
+            var post = await postRepository.GetByIdAsync(
+                id,
+                cancellationToken);
+
+            if (post is null)
+                throw new NotFoundException("Post not found.");
+
+            post.Status = PostStatus.Archived;
+
+            await unitOfWork.SaveChangesAsync(cancellationToken);
         }
 
-        public Task<CreatePostResponse?> GetByIdAsync(Guid id, CancellationToken cancellationToken)
+        public async Task<ShowPostResponse> GetByIdAsync(Guid id, CancellationToken cancellationToken)
         {
-            throw new NotImplementedException();
-        }
+            var post = await postRepository.GetByIdAsync(
+                id,
+                cancellationToken);
 
-        public Task<CreatePostResponse?> GetBySlugAsync(string slug, CancellationToken cancellationToken)
-        {
-            throw new NotImplementedException();
-        }
+            if (post is null)
+                throw new NotFoundException("Post not found.");
 
-        public Task<PagedResult<PostListItemDto>> GetPublishedPostsAsync(IndexPostRequest request,
-            CancellationToken cancellationToken)
-        {
-            throw new NotImplementedException();
+            return post.ToShowResponse();
         }
 
         private async Task CleanupImagesAsync(IList<string> imagesKey)
