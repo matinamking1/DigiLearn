@@ -1,12 +1,15 @@
-﻿using Blog.Api.Common.Pagination;
-using Blog.Api.Dtos.Posts;
-using Blog.Api.Requests.Posts;
+﻿using Blog.Api.Requests.Posts;
+using Blog.Api.Responses.Common;
 using Blog.Api.Responses.Posts;
 
-namespace Blog.Api.Services.Interfaces
+namespace Blog.Api.Services.Admin.Interfaces
 {
     public interface IPostService
     {
+        public Task<PagedResponse<IndexPostResponse>> IndexAsync(
+            IndexPostRequest request,
+            CancellationToken cancellationToken);
+
         public Task<CreatePostResponse> CreateAsync(
             CreatePostRequest request,
             Guid authorId,
@@ -17,6 +20,10 @@ namespace Blog.Api.Services.Interfaces
             UpdatePostRequest request,
             CancellationToken cancellationToken);
 
+        public Task DeleteAsync(
+            Guid id,
+            CancellationToken cancellationToken);
+
         public Task PublishAsync(
             Guid id,
             CancellationToken cancellationToken);
@@ -25,16 +32,8 @@ namespace Blog.Api.Services.Interfaces
             Guid id,
             CancellationToken cancellationToken);
 
-        public Task<CreatePostResponse?> GetByIdAsync(
+        public Task<ShowPostResponse> GetByIdAsync(
             Guid id,
-            CancellationToken cancellationToken);
-
-        public Task<CreatePostResponse?> GetBySlugAsync(
-            string slug,
-            CancellationToken cancellationToken);
-
-        public Task<PagedResult<PostListItemDto>> GetPublishedPostsAsync(
-            IndexPostRequest request,
             CancellationToken cancellationToken);
     }
 }

@@ -24,8 +24,11 @@
 	<ItemGroup>
 		<Folder Include="Controllers\Admin\" />
 		<Folder Include="Controllers\Public\" />
+		<Folder Include="Dtos\Posts\" />
 		<Folder Include="Queries\Posts\" />
 		<Folder Include="Responses\Categories\" />
+		<Folder Include="Responses\Comments\" />
+		<Folder Include="Responses\Tags\" />
 	</ItemGroup>
 
 </Project>
