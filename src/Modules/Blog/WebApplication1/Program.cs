@@ -5,8 +5,6 @@ using Blog.Api.Storage.Policies;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-
 builder.Services
     .AddOptions<PostImageStorageOptions>()
     .BindConfiguration(PostImageStorageOptions.SectionName)
